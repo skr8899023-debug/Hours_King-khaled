@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>فرسان المملكة — الإدارة</title>
+    <link rel="stylesheet" href="/src/styles/panel.css" />
+  </head>
+  <body>
+    <main class="page page--narrow" id="login-view">
+      <header class="page-header"><div><h1>الإدارة</h1><p>Administration</p></div></header>
+      <div class="panel">
+        <form id="login-form">
+          <label class="field">
+            <span>كلمة مرور الإدارة</span>
+            <input type="password" id="password" autocomplete="current-password" required />
+          </label>
+          <div class="notice notice--error" id="login-error" hidden></div>
+          <button class="btn btn--primary" type="submit" style="width: 100%">دخول</button>
+        </form>
+      </div>
+    </main>
+
+    <main class="page" id="admin-view" hidden>
+      <header class="page-header">
+        <div><h1>الإدارة</h1><p id="health">—</p></div>
+        <button class="btn" id="logout" type="button">خروج</button>
+      </header>
+
+      <section class="panel">
+        <div class="section-title">صحة النظام</div>
+        <div class="table-wrap">
+          <table class="data"><tbody id="health-table"></tbody></table>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top: var(--s-4)">
+        <div class="section-title">آخر السباقات</div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>الغرفة</th><th>المرحلة</th><th>النمط</th>
+                <th>الفرسان</th><th>البذرة</th><th>الوقت</th>
+              </tr>
+            </thead>
+            <tbody id="races-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel danger-zone" style="margin-top: var(--s-4)">
+        <div class="section-title">منطقة الخطر</div>
+        <p style="color: var(--c-text-muted)">
+          مسح لوحة المتصدرين لا يمكن التراجع عنه. اكتب <code>RESET</code> للتأكيد.
+        </p>
+        <label class="field">
+          <span>تأكيد</span>
+          <input id="confirm" placeholder="RESET" autocomplete="off" />
+        </label>
+        <div class="row">
+          <button class="btn btn--danger" id="reset-today" type="button">مسح نتائج اليوم</button>
+          <button class="btn btn--danger" id="reset-all" type="button">مسح كل النتائج</button>
+        </div>
+        <div class="notice" id="reset-result" style="margin-top: var(--s-3)" hidden></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/admin/main.ts"></script>
+  </body>
+</html>

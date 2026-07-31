@@ -1,0 +1,12 @@
+# Cloudflare Pages routing.
+#
+# The build emits one HTML file per surface (display.html, join.html, …) but
+# the URLs an operator types and a QR encodes are extensionless. These rules
+# map them, and the 200 status means the URL stays as-is in the address bar —
+# a 301 would rewrite the QR target in the visitor's browser history.
+/display    /display.html    200
+/join       /join.html       200
+/controller /controller.html 200
+/host       /host.html       200
+/leaderboard /leaderboard.html 200
+/admin      /admin.html      200

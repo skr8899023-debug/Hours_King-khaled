@@ -1,0 +1,8 @@
+# The operator and player surfaces are not content to index; the landing page
+# and the public leaderboard are.
+User-agent: *
+Disallow: /host
+Disallow: /admin
+Disallow: /controller
+Disallow: /display
+Allow: /

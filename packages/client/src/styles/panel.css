@@ -1,0 +1,328 @@
+/* Shared layout for the join, host, leaderboard and admin pages. */
+
+@import './base.css';
+
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 20% -10%, rgba(31, 111, 139, 0.18), transparent 55%),
+    radial-gradient(ellipse at 90% 10%, rgba(217, 164, 65, 0.12), transparent 50%),
+    var(--c-bg);
+}
+
+.page {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: var(--s-6) var(--s-4) var(--s-7);
+}
+
+.page--narrow {
+  max-width: 30rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--s-5);
+}
+
+.page-header h1 {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  color: var(--c-gold-bright);
+  margin: 0;
+}
+
+.page-header p {
+  color: var(--c-text-muted);
+  margin: var(--s-1) 0 0;
+}
+
+.grid {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.grid--2 {
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+}
+
+.grid--3 {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+
+.row {
+  display: flex;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.section-title {
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--c-text-faint);
+  margin-bottom: var(--s-3);
+  font-weight: 700;
+}
+
+/* ─── Choice grids (horse, region, stage) ────────────────────────────────── */
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--s-2);
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-2);
+  border-radius: var(--radius);
+  border: 2px solid var(--c-border);
+  background: var(--c-bg-inset);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+  min-height: 4.5rem;
+  justify-content: center;
+}
+
+.choice[aria-pressed='true'] {
+  border-color: var(--c-gold);
+  background: rgba(217, 164, 65, 0.12);
+}
+
+/* The swatch is a preview, never a competitive difference. */
+.choice__swatch {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+}
+
+.cosmetic-note {
+  font-size: 0.8125rem;
+  color: var(--c-text-faint);
+  margin-top: var(--s-2);
+}
+
+/* ─── Seat board ─────────────────────────────────────────────────────────── */
+
+.seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--s-3);
+}
+
+.seat {
+  padding: var(--s-3);
+  border-radius: var(--radius);
+  border: 1px solid var(--c-border);
+  background: var(--c-bg-inset);
+}
+
+.seat--empty {
+  border-style: dashed;
+  color: var(--c-text-faint);
+}
+
+.seat--ready {
+  border-color: var(--c-ok);
+}
+
+.seat--reserved {
+  border-color: var(--c-warn);
+}
+
+.seat__name {
+  font-weight: 700;
+  margin-bottom: var(--s-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seat__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 0.75rem;
+  color: var(--c-text-muted);
+}
+
+/* ─── Tables ─────────────────────────────────────────────────────────────── */
+
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  min-width: 34rem;
+}
+
+table.data th,
+table.data td {
+  padding: var(--s-3);
+  text-align: start;
+  border-bottom: 1px solid var(--c-border);
+  white-space: nowrap;
+}
+
+table.data th {
+  color: var(--c-text-muted);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+table.data td {
+  font-variant-numeric: tabular-nums;
+}
+
+table.data tbody tr:nth-child(1) td {
+  color: var(--c-gold-bright);
+  font-weight: 700;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--s-4);
+}
+
+.tab {
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--c-border);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--c-text-muted);
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--c-gold);
+  color: var(--c-gold-bright);
+  background: rgba(217, 164, 65, 0.1);
+}
+
+/* ─── Host console ───────────────────────────────────────────────────────── */
+
+.host-qr {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: var(--s-3);
+  width: 14rem;
+  height: 14rem;
+}
+
+.host-qr canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.room-code {
+  font-family: var(--font-mono);
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--c-gold-bright);
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--s-2);
+}
+
+.log {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  max-height: 14rem;
+  overflow-y: auto;
+  background: var(--c-bg-inset);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: var(--s-3);
+  color: var(--c-text-muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.danger-zone {
+  border-color: var(--c-bad);
+}
+
+.danger-zone .section-title {
+  color: var(--c-bad);
+}
+
+/* ─── Landing ────────────────────────────────────────────────────────────── */
+
+.hero {
+  text-align: center;
+  padding: var(--s-7) var(--s-4);
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 9vw, 5rem);
+  color: var(--c-gold-bright);
+  margin-bottom: var(--s-3);
+}
+
+.hero p {
+  color: var(--c-text-muted);
+  font-size: 1.125rem;
+  max-width: 46ch;
+  margin-inline: auto;
+}
+
+.link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+
+.link-card {
+  display: block;
+  padding: var(--s-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--c-border);
+  background: var(--c-bg-panel);
+  text-decoration: none;
+  color: var(--c-text);
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.link-card:hover {
+  border-color: var(--c-gold);
+  transform: translateY(-2px);
+}
+
+.link-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--c-gold-bright);
+  margin-bottom: var(--s-2);
+}
+
+.link-card span {
+  font-size: 0.875rem;
+  color: var(--c-text-muted);
+}

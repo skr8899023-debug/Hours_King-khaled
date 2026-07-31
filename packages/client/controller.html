@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"
+    />
+    <meta name="theme-color" content="#0a0f1c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="robots" content="noindex" />
+    <title>فرسان المملكة — وحدة التحكم</title>
+    <link rel="stylesheet" href="/src/styles/controller.css" />
+  </head>
+  <body>
+    <main class="controller" id="controller">
+      <header class="ctrl-top">
+        <span class="ctrl-top__name" id="rider-name">—</span>
+        <span class="status status--idle" id="net-status">—</span>
+        <span class="ctrl-top__position" id="position">—</span>
+      </header>
+
+      <section class="ctrl-gauges" aria-label="مؤشرات الفارس">
+        <div class="gauge">
+          <div class="gauge__label">
+            <span id="label-energy">الطاقة</span>
+            <span class="gauge__value" id="energy-value">100</span>
+          </div>
+          <div class="meter">
+            <div class="meter__fill" id="energy-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="gauge">
+          <div class="gauge__label">
+            <span id="label-speed">السرعة</span>
+            <span class="gauge__value" id="speed-value">0</span>
+          </div>
+          <div class="meter">
+            <div class="meter__fill" id="speed-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ctrl-proximity" id="proximity" role="status" aria-live="off">—</div>
+
+      <div class="ctrl-feedback" id="feedback" role="status" aria-live="polite">
+        <span class="ctrl-feedback__glyph" id="feedback-glyph"></span>
+        <span id="feedback-text"></span>
+      </div>
+
+      <div class="ctrl-pad">
+        <button
+          class="pad-btn pad-btn--cadence"
+          id="btn-left"
+          type="button"
+          aria-label="خطوة يسار"
+        >
+          <span aria-hidden="true">◀</span>
+          <span class="pad-btn__hint" id="label-left">يسار</span>
+        </button>
+        <button
+          class="pad-btn pad-btn--cadence"
+          id="btn-right"
+          type="button"
+          aria-label="خطوة يمين"
+        >
+          <span aria-hidden="true">▶</span>
+          <span class="pad-btn__hint" id="label-right">يمين</span>
+        </button>
+
+        <button class="pad-btn pad-btn--jump" id="btn-jump" type="button" aria-label="قفز">
+          <span id="label-jump">قفز</span>
+          <span class="pad-btn__hint" id="hint-jump">اقفز قبل الحاجز مباشرة</span>
+        </button>
+
+        <div class="ctrl-secondary">
+          <button class="pad-btn pad-btn--boost" id="btn-boost" type="button" aria-label="اندفاع">
+            <span id="label-boost">اندفاع</span>
+          </button>
+          <button class="pad-btn pad-btn--rein" id="btn-rein" type="button" aria-label="لجام">
+            <span id="label-rein">لجام</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ctrl-settings">
+        <button class="chip" id="toggle-ready" type="button" aria-pressed="false">جاهز</button>
+        <button class="chip" id="toggle-vibration" type="button" aria-pressed="true">اهتزاز</button>
+        <button class="chip" id="toggle-contrast" type="button" aria-pressed="false">
+          تباين عالٍ
+        </button>
+        <button class="chip" id="toggle-large" type="button" aria-pressed="false">أزرار كبيرة</button>
+        <button class="chip" id="toggle-locale" type="button">English</button>
+      </div>
+    </main>
+
+    <div class="ctrl-overlay" id="overlay">
+      <div class="ctrl-overlay__spinner" id="overlay-spinner"></div>
+      <h2 id="overlay-title">جارٍ الاتصال…</h2>
+      <p id="overlay-text"></p>
+      <button class="btn btn--primary" id="overlay-action" type="button" hidden></button>
+    </div>
+
+    <div class="ctrl-caption" id="caption" hidden></div>
+
+    <script type="module" src="/src/controller/main.ts"></script>
+  </body>
+</html>

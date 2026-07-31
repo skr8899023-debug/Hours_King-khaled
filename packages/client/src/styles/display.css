@@ -1,0 +1,492 @@
+/*
+ * Large display.
+ *
+ * Read from ten to thirty metres by people who are not looking for
+ * information — they are watching a race. So: very few elements, very large
+ * type, and everything that changes fast (position, energy) is a shape rather
+ * than a number wherever possible.
+ */
+
+@import './base.css';
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  cursor: none;
+}
+
+/* The operator needs the cursor when setting up; a mouse move brings it back. */
+body.show-cursor {
+  cursor: default;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 2vmin;
+  gap: 1.5vmin;
+}
+
+/* ─── Top bar ────────────────────────────────────────────────────────────── */
+
+.hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2vmin;
+}
+
+.stage-badge {
+  background: rgba(10, 15, 28, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  padding: 1.2vmin 2vmin;
+}
+
+.stage-badge__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vmin, 3rem);
+  font-weight: 700;
+  color: var(--c-gold-bright);
+  line-height: 1.1;
+}
+
+.stage-badge__region {
+  font-size: clamp(0.9rem, 1.4vmin, 1.5rem);
+  color: var(--c-text-muted);
+}
+
+.heat-label {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.9vmin, 2rem);
+  color: var(--c-text);
+  background: rgba(10, 15, 28, 0.72);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+  padding: 0.8vmin 2vmin;
+}
+
+/* Progress along the course, with checkpoint ticks. */
+.progress {
+  flex: 1;
+  max-width: 44vw;
+  background: rgba(10, 15, 28, 0.72);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  padding: 1.2vmin 2vmin;
+}
+
+.progress__track {
+  position: relative;
+  height: 1.2vmin;
+  min-height: 8px;
+  background: var(--c-bg-inset);
+  border-radius: var(--radius-pill);
+  overflow: visible;
+}
+
+.progress__checkpoint {
+  position: absolute;
+  top: -0.3vmin;
+  width: 2px;
+  height: calc(100% + 0.6vmin);
+  background: var(--c-text-faint);
+}
+
+.progress__marker {
+  position: absolute;
+  top: 50%;
+  width: 1.8vmin;
+  height: 1.8vmin;
+  min-width: 12px;
+  min-height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(0, 0, 0, 0.5);
+  transition: inset-inline-start 100ms linear;
+}
+
+/* ─── Rider board ────────────────────────────────────────────────────────── */
+
+.hud-side {
+  align-self: start;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8vmin;
+  width: min(30vw, 30rem);
+}
+
+.rider-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.2vmin;
+  padding: 1vmin 1.6vmin;
+  background: rgba(10, 15, 28, 0.78);
+  border: 1px solid var(--c-border);
+  border-inline-start: 0.6vmin solid var(--seat-color, var(--c-gold));
+  border-radius: var(--radius);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.3, 1), background 220ms;
+}
+
+.rider-card--leader {
+  background: rgba(30, 24, 8, 0.85);
+  border-color: var(--c-gold);
+}
+
+.rider-card--disconnected {
+  opacity: 0.55;
+}
+
+.rider-card__position {
+  font-family: var(--font-mono);
+  font-size: clamp(1.4rem, 2.4vmin, 2.6rem);
+  font-weight: 700;
+  color: var(--seat-color, var(--c-gold));
+  min-width: 2.5ch;
+  text-align: center;
+}
+
+.rider-card__body {
+  min-width: 0;
+}
+
+.rider-card__name {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.8vmin, 2rem);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rider-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.8vmin;
+  margin-top: 0.4vmin;
+}
+
+.rider-card__energy {
+  flex: 1;
+  height: 0.7vmin;
+  min-height: 5px;
+}
+
+.rider-card__combo {
+  font-family: var(--font-mono);
+  font-size: clamp(0.75rem, 1.3vmin, 1.2rem);
+  color: var(--c-gold-bright);
+  min-width: 3ch;
+}
+
+.rider-card__warn {
+  font-size: clamp(0.75rem, 1.3vmin, 1.2rem);
+  color: var(--c-warn);
+}
+
+/* ─── Centre pieces ──────────────────────────────────────────────────────── */
+
+.hud-centre {
+  grid-row: 2;
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vmin;
+  text-align: center;
+}
+
+.countdown {
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 22vmin, 22rem);
+  font-weight: 700;
+  color: var(--c-gold-bright);
+  text-shadow: 0 0 6vmin rgba(242, 198, 106, 0.4);
+  line-height: 1;
+  animation: countdown-pop 900ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes countdown-pop {
+  from {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.grade-burst {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 7vmin, 7rem);
+  font-weight: 700;
+  animation: grade-rise 900ms ease-out forwards;
+}
+
+@keyframes grade-rise {
+  0% {
+    transform: translateY(2vmin) scale(0.85);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(0) scale(1.05);
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-3vmin);
+    opacity: 0;
+  }
+}
+
+.operator-message {
+  max-width: 70vw;
+  padding: 2vmin 4vmin;
+  background: rgba(217, 164, 65, 0.94);
+  color: #1a1206;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.4vmin, 4rem);
+  font-weight: 700;
+}
+
+/* ─── Join panel ─────────────────────────────────────────────────────────── */
+
+.join-panel {
+  position: fixed;
+  inset-inline-start: 2vmin;
+  inset-block-end: 2vmin;
+  display: flex;
+  align-items: center;
+  gap: 2.5vmin;
+  padding: 2vmin 3vmin;
+  background: rgba(10, 15, 28, 0.88);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(10px);
+}
+
+.join-panel__qr {
+  width: min(22vmin, 16rem);
+  height: min(22vmin, 16rem);
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 1vmin;
+}
+
+.join-panel__qr canvas,
+.join-panel__qr img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.join-panel__code {
+  font-family: var(--font-mono);
+  font-size: clamp(2.5rem, 7vmin, 7rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--c-gold-bright);
+  line-height: 1;
+}
+
+.join-panel__label {
+  font-size: clamp(1rem, 1.8vmin, 1.8rem);
+  color: var(--c-text-muted);
+  margin-bottom: 0.6vmin;
+}
+
+.join-panel__count {
+  margin-top: 1.2vmin;
+  font-size: clamp(1rem, 1.8vmin, 1.8rem);
+  color: var(--c-text);
+}
+
+/* ─── Results and podium ─────────────────────────────────────────────────── */
+
+.results {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3vmin;
+  background: radial-gradient(ellipse at 50% 40%, rgba(24, 34, 58, 0.94), rgba(6, 9, 18, 0.97));
+  padding: 4vmin;
+}
+
+.results h2 {
+  font-size: clamp(2rem, 5vmin, 5rem);
+  color: var(--c-gold-bright);
+  margin: 0;
+}
+
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2vmin;
+}
+
+.podium__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1vmin;
+  min-width: min(22vw, 20rem);
+}
+
+.podium__block {
+  width: 100%;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(180deg, var(--c-bg-panel), var(--c-bg-inset));
+  border: 1px solid var(--c-border-strong);
+  border-bottom: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 1.5vmin;
+  font-family: var(--font-mono);
+  font-size: clamp(2rem, 5vmin, 5rem);
+  font-weight: 700;
+  color: var(--c-gold);
+}
+
+.podium__step--1 .podium__block {
+  height: 22vmin;
+  border-color: var(--c-gold);
+  background: linear-gradient(180deg, rgba(217, 164, 65, 0.3), var(--c-bg-inset));
+}
+.podium__step--2 .podium__block {
+  height: 16vmin;
+}
+.podium__step--3 .podium__block {
+  height: 12vmin;
+}
+
+.podium__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.6vmin, 2.8rem);
+  font-weight: 700;
+}
+
+.podium__region {
+  font-size: clamp(0.9rem, 1.6vmin, 1.6rem);
+  color: var(--c-text-muted);
+  padding: 0.4vmin 1.4vmin;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+}
+
+.podium__time {
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 2vmin, 2rem);
+  color: var(--c-gold-bright);
+}
+
+.results-table {
+  width: min(80vw, 90rem);
+  border-collapse: collapse;
+  font-size: clamp(0.9rem, 1.7vmin, 1.7rem);
+}
+
+.results-table th,
+.results-table td {
+  padding: 1vmin 1.5vmin;
+  text-align: start;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.results-table th {
+  color: var(--c-text-muted);
+  font-weight: 600;
+}
+
+.results-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.results-table__unvalidated {
+  color: var(--c-warn);
+  font-size: 0.85em;
+}
+
+/* ─── Attract screen ─────────────────────────────────────────────────────── */
+
+.attract {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vmin;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(6, 9, 18, 0.2), rgba(6, 9, 18, 0.85));
+  padding: 6vmin;
+}
+
+.attract__title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 10vmin, 12rem);
+  font-weight: 700;
+  color: var(--c-gold-bright);
+  line-height: 1;
+  margin: 0;
+}
+
+.attract__subtitle {
+  font-size: clamp(1.2rem, 2.6vmin, 2.8rem);
+  color: var(--c-text-muted);
+  max-width: 60ch;
+}
+
+/* ─── Diagnostics ────────────────────────────────────────────────────────── */
+
+.diagnostics {
+  position: fixed;
+  inset-inline-end: 1vmin;
+  inset-block-end: 1vmin;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--c-text-faint);
+  background: rgba(0, 0, 0, 0.6);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.connection-warning {
+  position: fixed;
+  inset-block-start: 2vmin;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding: 1vmin 3vmin;
+  background: var(--c-bad);
+  color: #fff;
+  border-radius: var(--radius-pill);
+  font-size: clamp(1rem, 2vmin, 2rem);
+  font-weight: 700;
+}

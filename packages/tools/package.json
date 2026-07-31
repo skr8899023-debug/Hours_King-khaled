@@ -1,0 +1,15 @@
+{
+  "name": "@riders/tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Event operations: preflight checks and event startup.",
+  "bin": {
+    "riders-preflight": "./bin/preflight.mjs",
+    "riders-event-start": "./bin/event-start.mjs"
+  },
+  "scripts": {
+    "preflight": "node bin/preflight.mjs",
+    "start": "node bin/event-start.mjs"
+  }
+}

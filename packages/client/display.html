@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0f1c" />
+    <meta name="robots" content="noindex" />
+    <title>فرسان المملكة — الشاشة الرئيسية</title>
+    <link rel="stylesheet" href="/src/styles/display.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <!-- Attract loop, shown before a room is running -->
+    <section class="attract" id="attract">
+      <h1 class="attract__title">فرسان المملكة</h1>
+      <p class="attract__subtitle">تسابق عبر أرض المملكة، أتقن القفزة، واعتلِ منصة الأبطال</p>
+      <p class="attract__subtitle" style="opacity: 0.7">Riders of the Kingdom</p>
+    </section>
+
+    <div class="hud" id="hud" hidden>
+      <div class="hud-top">
+        <div class="stage-badge">
+          <div class="stage-badge__name" id="stage-name">—</div>
+          <div class="stage-badge__region" id="stage-region">—</div>
+        </div>
+
+        <div class="progress">
+          <div class="join-panel__label" id="progress-label">تقدم السباق</div>
+          <div class="progress__track" id="progress-track"></div>
+        </div>
+
+        <div class="heat-label" id="heat-label" hidden>—</div>
+      </div>
+
+      <div class="hud-centre">
+        <div class="countdown" id="countdown" hidden></div>
+        <div class="grade-burst" id="grade-burst" hidden></div>
+        <div class="operator-message" id="operator-message" hidden></div>
+      </div>
+
+      <div class="hud-side" id="rider-board"></div>
+    </div>
+
+    <!-- Join panel: QR + room code, shown while joins are open -->
+    <aside class="join-panel" id="join-panel" hidden>
+      <div class="join-panel__qr" id="qr"></div>
+      <div>
+        <div class="join-panel__label" id="join-label">امسح الرمز للانضمام</div>
+        <div class="join-panel__code" id="room-code">—</div>
+        <div class="join-panel__count" id="player-count">—</div>
+      </div>
+    </aside>
+
+    <section class="results" id="results" hidden>
+      <h2 id="results-title">النتائج</h2>
+      <div class="podium" id="podium"></div>
+      <table class="results-table" id="results-table">
+        <thead>
+          <tr>
+            <th id="th-pos">#</th>
+            <th id="th-name">الفارس</th>
+            <th id="th-time">الزمن</th>
+            <th id="th-score">النقاط</th>
+            <th id="th-perfect">قفزات مثالية</th>
+            <th id="th-combo">أطول تتابع</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </section>
+
+    <div class="connection-warning" id="connection-warning" hidden>انقطع الاتصال</div>
+    <div class="diagnostics" id="diagnostics" hidden></div>
+
+    <script type="module" src="/src/display/main.ts"></script>
+  </body>
+</html>

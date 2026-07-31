@@ -1,0 +1,40 @@
+{
+  "name": "riders-of-the-kingdom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "فرسان المملكة — Riders of the Kingdom. Real-time multiplayer Arabian horse racing for Saudi public events.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "workspaces": [
+    "packages/shared",
+    "packages/server",
+    "packages/client",
+    "packages/tools"
+  ],
+  "scripts": {
+    "dev": "npm run build --workspace @riders/shared && concurrently -n server,client -c magenta,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev --workspace @riders/server",
+    "dev:client": "npm run dev --workspace @riders/client",
+    "build": "npm run build --workspace @riders/shared && npm run build --workspace @riders/client && npm run build --workspace @riders/server",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -b packages/shared packages/server packages/client",
+    "lint": "npm run typecheck",
+    "db:migrate:local": "npm run db:migrate:local --workspace @riders/server",
+    "db:migrate:remote": "npm run db:migrate:remote --workspace @riders/server",
+    "event:start": "node packages/tools/bin/event-start.mjs",
+    "event:preflight": "node packages/tools/bin/preflight.mjs",
+    "deploy": "npm run build && npm run deploy --workspace @riders/server",
+    "event:smoke": "node packages/tools/bin/smoke-race.mjs",
+    "test:e2e": "node packages/tools/bin/smoke-race.mjs --riders 3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

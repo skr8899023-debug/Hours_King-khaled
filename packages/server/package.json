@@ -1,0 +1,23 @@
+{
+  "name": "@riders/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Authoritative game gateway: Cloudflare Worker router plus Durable Object race rooms.",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --local",
+    "build": "tsc -b",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply riders-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply riders-db --remote",
+    "tail": "wrangler tail",
+    "clean": "rm -rf dist *.tsbuildinfo"
+  },
+  "dependencies": {
+    "@riders/shared": "*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241218.0",
+    "wrangler": "^3.99.0"
+  }
+}

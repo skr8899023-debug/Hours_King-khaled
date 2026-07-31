@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0f1c" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>فرسان المملكة — لوحة المشغّل</title>
+    <link rel="stylesheet" href="/src/styles/panel.css" />
+  </head>
+  <body>
+    <!-- Login gate. The password is never stored; only the returned
+         short-lived session token is, and only in sessionStorage. -->
+    <main class="page page--narrow" id="login-view">
+      <header class="page-header">
+        <div>
+          <h1>لوحة المشغّل</h1>
+          <p>Operator Console</p>
+        </div>
+      </header>
+      <div class="panel">
+        <form id="login-form">
+          <label class="field">
+            <span>كلمة مرور المشغّل</span>
+            <input type="password" id="password" autocomplete="current-password" required />
+          </label>
+          <div class="notice notice--error" id="login-error" hidden></div>
+          <button class="btn btn--primary" type="submit" style="width: 100%">دخول</button>
+        </form>
+      </div>
+    </main>
+
+    <main class="page" id="console-view" hidden>
+      <header class="page-header">
+        <div>
+          <h1>لوحة المشغّل</h1>
+          <p id="event-name">—</p>
+        </div>
+        <div class="row">
+          <span class="status status--idle" id="conn-status">—</span>
+          <button class="btn" id="logout" type="button">خروج</button>
+        </div>
+      </header>
+
+      <div class="grid grid--2">
+        <section class="panel">
+          <div class="section-title">الغرفة</div>
+          <div class="row" style="align-items: flex-start">
+            <div class="host-qr" id="qr"></div>
+            <div>
+              <div class="room-code" id="room-code">—</div>
+              <p id="room-meta" style="color: var(--c-text-muted)">—</p>
+              <div class="row">
+                <button class="btn" id="create-room" type="button">إنشاء غرفة</button>
+                <button class="btn" id="rotate-token" type="button">تحديث الرمز</button>
+                <button class="btn" id="open-display" type="button">فتح الشاشة</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-title">الإعداد</div>
+          <label class="field">
+            <span>المرحلة</span>
+            <select id="stage"></select>
+          </label>
+          <label class="field">
+            <span>نمط اللعب</span>
+            <select id="mode"></select>
+          </label>
+          <label class="field">
+            <span>عدد المقاعد</span>
+            <select id="seats"></select>
+          </label>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-top: var(--s-4)">
+        <div class="section-title">الفرسان</div>
+        <div class="seats" id="seats-board"></div>
+      </section>
+
+      <section class="panel" style="margin-top: var(--s-4)">
+        <div class="section-title">التحكم بالسباق</div>
+        <div class="control-grid">
+          <button class="btn btn--primary" id="start" type="button">ابدأ العد التنازلي</button>
+          <button class="btn" id="pause" type="button">إيقاف مؤقت</button>
+          <button class="btn" id="resume" type="button">استئناف</button>
+          <button class="btn" id="restart" type="button">إعادة السباق</button>
+          <button class="btn" id="toggle-joins" type="button">إغلاق الانضمام</button>
+          <button class="btn" id="skip-stage" type="button">المرحلة التالية</button>
+          <button class="btn" id="advance-tournament" type="button">تقدم البطولة</button>
+          <button class="btn" id="diagnostics" type="button">تشخيص الشبكة</button>
+        </div>
+      </section>
+
+      <div class="grid grid--2" style="margin-top: var(--s-4)">
+        <section class="panel">
+          <div class="section-title">رسالة على الشاشة</div>
+          <label class="field">
+            <span>نص الرسالة</span>
+            <input id="message" maxlength="160" />
+          </label>
+          <div class="row">
+            <button class="btn" id="broadcast" type="button">عرض</button>
+            <button class="btn" id="clear-message" type="button">إخفاء</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-title">النتائج</div>
+          <div class="row">
+            <button class="btn" id="export-csv" type="button">تصدير CSV</button>
+            <button class="btn" id="open-leaderboard" type="button">لوحة المتصدرين</button>
+          </div>
+          <div class="log" id="log" style="margin-top: var(--s-3)"></div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/src/host/main.ts"></script>
+  </body>
+</html>
