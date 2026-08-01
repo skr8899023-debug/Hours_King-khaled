@@ -256,6 +256,15 @@ check(display.eventCount > 0, 'Events streamed', `${display.eventCount} received
 check(display.maxSpeedSeen <= 21.6, 'No horse exceeded the speed ceiling', `${display.maxSpeedSeen.toFixed(2)} m/s`);
 check(display.maxHeightSeen < 3.5, 'No horse flew', `peak height ${display.maxHeightSeen.toFixed(2)} m`);
 check(!display.wentBackwards, 'No horse moved backwards along the track');
+check(
+  !display.missingSeat && display.seatsSeen.size === riders.length,
+  'Every racer has a distinct seat on the wire',
+  `seats seen: ${[...display.seatsSeen].sort((a, b) => a - b).join(', ')}`,
+);
+check(
+  !display.movedInCountdown,
+  'No horse gained ground during the countdown',
+);
 check(!display.closed, 'Display stayed connected for the whole race');
 check(riders.every((r) => !r.closed), 'Every rider stayed connected for the whole race');
 
@@ -289,6 +298,9 @@ function connect(label, hello) {
       eventCount: 0,
       pingId: 0,
       heartbeat: null,
+      seatsSeen: new Set(),
+      missingSeat: false,
+      movedInCountdown: false,
       maxSpeedSeen: 0,
       maxHeightSeen: 0,
       wentBackwards: false,
@@ -334,6 +346,12 @@ function connect(label, hello) {
           client.tick = message.s.tick;
           client.phase = message.s.phase;
           for (const racer of message.s.racers) {
+            if (typeof racer.st === 'number') client.seatsSeen.add(racer.st);
+            else client.missingSeat = true;
+            // Nobody may gain ground before the gun.
+            if (message.s.phase === 'countdown' && racer.x > 0.001) {
+              client.movedInCountdown = true;
+            }
             client.maxSpeedSeen = Math.max(client.maxSpeedSeen, racer.v);
             client.maxHeightSeen = Math.max(client.maxHeightSeen, racer.y);
             const previous = client.lastX.get(racer.id) ?? 0;

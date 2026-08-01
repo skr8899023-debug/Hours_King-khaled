@@ -232,6 +232,12 @@ export interface RaceState {
 /** Compact per-racer payload sent on the wire 20× a second. */
 export interface RacerSnapshot {
   id: string;
+  /**
+   * Seat index. This must be on the wire: the renderer derives the lane, the
+   * marker colour and the rider-card colour from it, and without it every
+   * remote horse defaulted to seat 0 — the whole field drawn in one lane.
+   */
+  st: number;
   x: number;
   v: number;
   y: number;

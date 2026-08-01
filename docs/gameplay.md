@@ -183,7 +183,10 @@ lobby ──(host: start_countdown)──▶ countdown (4 s) ──▶ racing
 ```
 
 Riders may find their rhythm **during the countdown** — the horses are held at
-the line, so it is a legitimate rolling start and never a launch.
+the line, so it is a legitimate rolling start and never a launch. The client
+predicts the countdown with the *same* function the server runs
+(`stepCountdownRacer`); when it ran the full simulation instead, the local
+horse crept off the line and every race opened with a visible snap back.
 
 A winner does not freeze the race. The rest of the field gets **45 seconds**
 to cross, then remaining places are recorded so the podium is always complete.

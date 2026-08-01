@@ -249,9 +249,18 @@ export class RaceRenderer {
 
     this.releaseMissing(views);
 
+    // The leader anchors the camera, the shadow frustum and the LOD cull, so
+    // it is computed *before* any per-horse work. Folding it into the same
+    // loop was a real bug: horses processed early measured their distance
+    // against a stale leadX of 0, and the whole field vanished the moment the
+    // race passed the draw distance.
     const positions: number[] = [];
     let leadX = 0;
-    let leadElevation = 0;
+    for (const view of views) {
+      positions.push(view.x);
+      if (view.x > leadX) leadX = view.x;
+    }
+    const leadElevation = elevationAt(this.course, leadX);
 
     for (const view of views) {
       const slot = this.acquireSlot(view);
@@ -262,8 +271,7 @@ export class RaceRenderer {
       slot.model.group.position.z = z;
       slot.model.update(view.state, view.v, view.gaitPhase, elevation + view.y, scaledDt);
 
-      // Level of detail: distant horses stop animating their mane and tail
-      // detail via a reduced update, and very distant ones are hidden.
+      // Level of detail: horses far behind the leader stop being drawn.
       const distance = Math.abs(view.x - leadX);
       slot.model.group.visible = distance < this.quality.drawDistance;
 
@@ -272,12 +280,6 @@ export class RaceRenderer {
       // A disconnected rider's horse is dimmed so spectators can see at a
       // glance that the seat is being held, not that the rider gave up.
       slot.model.setOpacity(view.connected ? 1 : 0.45);
-
-      positions.push(view.x);
-      if (view.x > leadX) {
-        leadX = view.x;
-        leadElevation = elevation;
-      }
     }
 
     // The camera must not cut while anyone is judging a takeoff.

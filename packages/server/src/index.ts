@@ -223,6 +223,28 @@ async function route(request: Request, env: Env, url: URL, path: string): Promis
       });
     }
 
+    // Public: mint a single-use join token for an open, public room. This is
+    // what makes a *typed* room code a complete join path — the QR carries a
+    // token, but a code read aloud across a hall must be enough on its own,
+    // and a display left running needs fresh tokens after the 10-minute TTL.
+    // Private and locked rooms refuse; the token stays single-use and
+    // short-lived either way, so this hands out nothing a QR scan would not.
+    if (action === '/public-token' && request.method === 'GET') {
+      if (!readLimiter.allow(ip)) return json(env, request, { error: 'rate_limited' }, 429);
+      if (!isOriginAllowed(env, request)) return json(env, request, { error: 'forbidden' }, 403);
+
+      const infoResponse = await room.fetch(new Request('https://room/info'));
+      const info = (await infoResponse.json()) as { joinsOpen?: boolean; isPrivate?: boolean };
+      if (!info.joinsOpen || info.isPrivate) {
+        return json(env, request, { error: 'joins_locked' }, 403);
+      }
+
+      const tokenResponse = await room.fetch(
+        new Request(`https://room/join-token?publicUrl=${encodeURIComponent(env.PUBLIC_URL ?? '')}`),
+      );
+      return json(env, request, await tokenResponse.json());
+    }
+
     // Everything below is operator-only.
     const auth = await requireOperator(env, request);
     if (!auth.ok) return auth.response;

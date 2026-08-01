@@ -78,8 +78,8 @@ import {
   TICK_MS,
 } from './constants.js';
 import { SURFACE_PROPERTIES, terrainAt } from './course.js';
-import { arcHeightAt, evaluateTakeoff, isCleanGrade } from './jump.js';
-import { clamp, clamp01, damp, lerp } from './math.js';
+import { evaluateTakeoff, isCleanGrade } from './jump.js';
+import { clamp, clamp01, lerp } from './math.js';
 import { Rng } from './rng.js';
 import { getStage, type StageDefinition } from './stages.js';
 import type {
@@ -936,6 +936,39 @@ function deriveHorseState(racer: RacerState): HorseState {
   return 'gallop';
 }
 
+// ─── Countdown ───────────────────────────────────────────────────────────────
+
+/**
+ * One countdown tick for one racer: rhythm may build, the horse may not move.
+ *
+ * Exported because the client predicts the countdown with exactly this
+ * function. If the two sides disagree about what a countdown tap does, the
+ * local horse either creeps off the line before the gun or opens the race
+ * with a visible correction — both were happening before the client stopped
+ * running the full `stepRacer` during the countdown.
+ */
+export function stepCountdownRacer(
+  racer: RacerState,
+  intents: InputIntent[],
+  tick: number,
+): void {
+  for (const input of intents) {
+    if (input.kind === 'cadence_left') applyCadenceTap(racer, 'left', tick);
+    if (input.kind === 'cadence_right') applyCadenceTap(racer, 'right', tick);
+    racer.lastAckSeq = Math.max(racer.lastAckSeq, input.seq);
+  }
+  decayCadence(racer, tick);
+  racer.state = 'ready';
+}
+
+/**
+ * The gun. A rider already in rhythm gets a legitimate rolling start, capped
+ * at a walk so it can never become a launch.
+ */
+export function launchFromCountdown(racer: RacerState): void {
+  racer.v = Math.min(SPEED_WALK, racer.cadenceQuality * SPEED_WALK);
+}
+
 // ─── Race-level step ─────────────────────────────────────────────────────────
 
 export interface StepResult {
@@ -966,22 +999,11 @@ export function stepRace(
     // Riders may find their rhythm during the countdown, but the horses are
     // held at the line: no distance is gained before the start.
     for (const racer of racers) {
-      const inputs = inputsFor(racer.playerId, state.tick);
-      for (const input of inputs) {
-        if (input.kind === 'cadence_left') applyCadenceTap(racer, 'left', state.tick);
-        if (input.kind === 'cadence_right') applyCadenceTap(racer, 'right', state.tick);
-        racer.lastAckSeq = Math.max(racer.lastAckSeq, input.seq);
-      }
-      decayCadence(racer, state.tick);
-      // A rider already in rhythm at the gun gets a legitimate rolling start,
-      // capped so it can never become a launch.
-      racer.state = 'ready';
+      stepCountdownRacer(racer, inputsFor(racer.playerId, state.tick), state.tick);
     }
     if (state.countdownTicks <= 0) {
       state.phase = 'racing';
-      for (const racer of racers) {
-        racer.v = Math.min(SPEED_WALK, racer.cadenceQuality * SPEED_WALK);
-      }
+      for (const racer of racers) launchFromCountdown(racer);
     }
     return { events, complete: false };
   }

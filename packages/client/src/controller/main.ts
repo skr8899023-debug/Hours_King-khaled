@@ -186,6 +186,9 @@ function handleMessage(message: ServerMessage): void {
 
     case 'phase':
       phase = message.phase;
+      // The countdown holds the horse at the line server-side; prediction has
+      // to do the same or the rider sees their horse creep off and snap back.
+      view.setPhase(message.phase);
       onPhaseChange(message.phase, message.countdownTicks);
       break;
 

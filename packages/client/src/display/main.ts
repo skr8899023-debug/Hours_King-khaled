@@ -11,6 +11,7 @@
  */
 
 import {
+  JOIN_TOKEN_TTL_MS,
   SURFACE_PROPERTIES,
   getStage,
   t,
@@ -21,7 +22,7 @@ import {
 } from '@riders/shared';
 
 import { AudioEngine } from '../audio/audio.js';
-import { config } from '../lib/config.js';
+import { apiFetch, config } from '../lib/config.js';
 import { $ } from '../lib/dom.js';
 import { joinUrl, renderQr } from '../lib/qr.js';
 import { applySettings, loadSettings } from '../lib/settings.js';
@@ -75,6 +76,8 @@ let phase = 'lobby';
 const names = new Map<string, string>();
 let currentJoinToken = joinToken;
 let hasRaced = false;
+/** When the QR's token stops being usable. Refreshed well before it does. */
+let joinTokenExpiresAt = joinToken ? Date.now() + JOIN_TOKEN_TTL_MS : 0;
 
 hud.showAttract(true);
 
@@ -141,6 +144,10 @@ function handleMessage(message: ServerMessage): void {
       break;
 
     case 'phase':
+      // Prediction has to know the phase: during the countdown the server
+      // holds every horse at the line, and a client still running the full
+      // simulation would drift off it and snap back at the gun.
+      view.setPhase(message.phase);
       onPhaseChange(message.phase, message.countdownTicks);
       break;
 
@@ -278,8 +285,28 @@ async function updateJoinPanel(info: RoomInfo): Promise<void> {
   hud.showJoinPanel(open);
   if (!open) return;
 
+  await refreshJoinTokenIfStale(info.code);
   const url = joinUrl(config.publicUrl, info.code, currentJoinToken);
   await renderQr($('#qr'), url, { size: 480 });
+}
+
+/**
+ * Keep the QR alive.
+ *
+ * Join tokens expire after ten minutes and are single-use, so a display left
+ * running unattended — which is every display, all day — ends up showing a
+ * code that scans fine and then refuses to seat anyone. The token is renewed
+ * a minute before it lapses, and after each seat it buys.
+ */
+async function refreshJoinTokenIfStale(code: string): Promise<void> {
+  if (currentJoinToken && Date.now() < joinTokenExpiresAt - 60_000) return;
+
+  const result = await apiFetch<{ token: string; expiresAt: number }>(
+    `/api/rooms/${code}/public-token`,
+  );
+  if (!result.ok) return;
+  currentJoinToken = result.data.token;
+  joinTokenExpiresAt = result.data.expiresAt ?? Date.now() + JOIN_TOKEN_TTL_MS;
 }
 
 // ─── Frame loop ──────────────────────────────────────────────────────────────
@@ -383,10 +410,14 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
+// A lobby can sit open for an hour between heats; the QR has to survive that.
+setInterval(() => {
+  if (room && room.joinsOpen && room.phase === 'lobby') void updateJoinPanel(room);
+}, 60_000);
+
 window.addEventListener('pagehide', () => {
   connection.close();
   audio.dispose();
 });
 
 void SURFACE_PROPERTIES;
-void currentJoinToken;

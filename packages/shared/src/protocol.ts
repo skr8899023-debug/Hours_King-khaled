@@ -67,6 +67,13 @@ export interface ClientPing {
   id: number;
   /** Client clock at send time, used only for RTT display. */
   sent: number;
+  /**
+   * The client's own smoothed round-trip measurement, in ms. Shown on the
+   * operator's diagnostics panel and the seat board, and used for nothing
+   * else — it is trivially forgeable, so it must never feed scheduling,
+   * simulation or fairness decisions.
+   */
+  rtt?: number;
 }
 
 export interface ClientLeave {
@@ -394,11 +401,18 @@ export function validateClientMessage(raw: unknown): ValidationResult<ClientMess
       if (typeof raw.ready !== 'boolean') return { ok: false, reason: 'bad_ready' };
       return { ok: true, value: { t: 'ready', ready: raw.ready } };
 
-    case 'ping':
+    case 'ping': {
       if (!isFiniteInt(raw.id)) return { ok: false, reason: 'bad_ping_id' };
       if (typeof raw.sent !== 'number' || !Number.isFinite(raw.sent))
         return { ok: false, reason: 'bad_ping_sent' };
-      return { ok: true, value: { t: 'ping', id: raw.id, sent: raw.sent } };
+      const ping: ClientPing = { t: 'ping', id: raw.id, sent: raw.sent };
+      // Junk in the optional diagnostic field is dropped rather than failing
+      // the ping — losing liveness over a malformed diagnostic is backwards.
+      if (typeof raw.rtt === 'number' && Number.isFinite(raw.rtt) && raw.rtt >= 0) {
+        ping.rtt = Math.min(Math.round(raw.rtt), 60_000);
+      }
+      return { ok: true, value: ping };
+    }
 
     case 'leave':
       return { ok: true, value: { t: 'leave' } };

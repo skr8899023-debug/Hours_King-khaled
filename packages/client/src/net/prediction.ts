@@ -26,12 +26,15 @@ import {
   createContext,
   createRacer,
   decodeHorseState,
+  launchFromCountdown,
+  stepCountdownRacer,
   stepRacer,
   type Course,
   type GameMode,
   type HorseState,
   type InputIntent,
   type RacerState,
+  type RoomPhase,
   type SimContext,
   type SimEvent,
   type Snapshot,
@@ -93,6 +96,13 @@ export class RaceView {
 
   /** Predicted tick the client believes the server is on. */
   tick = 0;
+  /**
+   * The room phase, mirrored from phase messages and snapshots. Prediction
+   * must respect it: the server holds horses at the line during the
+   * countdown, and a client that ran the full `stepRacer` there let the local
+   * horse creep forward and then opened every race with a hard correction.
+   */
+  private phase: RoomPhase = 'lobby';
   /** Metres of prediction error still being blended away. */
   private correction = 0;
   /** Diagnostics: how far prediction drifted at the last snapshot. */
@@ -115,6 +125,16 @@ export class RaceView {
     this.tick = 0;
   }
 
+  /** Mirror a phase change. The countdown→racing edge applies the same
+   *  rolling-start rule the server applies, so the two stay in step. */
+  setPhase(next: RoomPhase): void {
+    if (next === this.phase) return;
+    if (next === 'racing' && this.phase === 'countdown' && this.local) {
+      launchFromCountdown(this.local);
+    }
+    this.phase = next;
+  }
+
   /** Record an intent the client just sent, so prediction can apply it. */
   recordIntent(intent: InputIntent): void {
     // The server schedules an accepted intent on the next tick it has not
@@ -133,6 +153,14 @@ export class RaceView {
     if (!this.ctx || !this.local) return [];
 
     const events: SimEvent[] = [];
+
+    // Outside countdown and racing there is nothing to predict — draining the
+    // accumulator stops a burst of stale ticks firing at the next start.
+    if (this.phase !== 'racing' && this.phase !== 'countdown') {
+      this.accumulatorMs = 0;
+      return events;
+    }
+
     this.accumulatorMs += Math.min(deltaMs, 250); // never spiral after a stall
 
     let steps = 0;
@@ -143,7 +171,12 @@ export class RaceView {
 
       const intents = this.pendingIntents.get(this.tick) ?? [];
       this.pendingIntents.delete(this.tick);
-      stepRacer(this.local, this.ctx, intents, this.tick, events);
+      if (this.phase === 'countdown') {
+        // Identical to the server's countdown step: rhythm builds, x stays 0.
+        stepCountdownRacer(this.local, intents, this.tick);
+      } else {
+        stepRacer(this.local, this.ctx, intents, this.tick, events);
+      }
     }
 
     // Bleed the correction away over several frames instead of snapping.
@@ -158,6 +191,7 @@ export class RaceView {
 
   /** Fold an authoritative snapshot into the view. */
   applySnapshot(snapshot: Snapshot, now = Date.now()): void {
+    this.setPhase(snapshot.phase);
     const renderAt = now + INTERPOLATION_DELAY_MS;
 
     for (const racer of snapshot.racers) {
@@ -173,7 +207,7 @@ export class RaceView {
           gaitPhase: 0,
           last: {
             playerId: racer.id,
-            seat: 0,
+            seat: racer.st,
             x: racer.x,
             y: racer.y,
             v: racer.v,
@@ -203,6 +237,7 @@ export class RaceView {
 
       // Non-positional fields come straight from the server; there is nothing
       // to predict about a score.
+      track.last.seat = racer.st;
       track.last.energy = racer.e;
       track.last.combo = racer.c;
       track.last.score = racer.sc;

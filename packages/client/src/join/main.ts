@@ -21,7 +21,38 @@ if (params.get('locale') === 'en' || params.get('locale') === 'ar') {
 }
 applySettings(settings);
 
-const joinToken = params.get('k') ?? '';
+let joinToken = params.get('k') ?? '';
+
+/**
+ * A visitor who typed the room code read aloud across the hall has no token,
+ * and a QR photographed ten minutes ago has an expired one. Either way the
+ * room is open and the seat is being offered, so the join screen asks the
+ * gateway for a fresh single-use token at the moment of joining. Without
+ * this, a typed code produced a controller that silently refused to seat
+ * anyone — the join path most likely to be used by someone standing at the
+ * front of a queue.
+ */
+async function ensureJoinToken(code: string): Promise<boolean> {
+  const result = await apiFetch<{ token: string }>(`/api/rooms/${code}/public-token`);
+  if (result.ok && result.data.token) {
+    joinToken = result.data.token;
+    return true;
+  }
+  // 403 is the room refusing new riders, which needs its own wording — every
+  // other failure is a network problem the visitor should just retry.
+  showError(
+    result.ok
+      ? settings.locale === 'ar'
+        ? 'تعذّر الانضمام الآن. حاول مرة أخرى.'
+        : 'Could not join right now. Please try again.'
+      : result.status === 403
+        ? t('join_locked', settings.locale)
+        : settings.locale === 'ar'
+          ? 'تعذّر الانضمام الآن. حاول مرة أخرى.'
+          : 'Could not join right now. Please try again.',
+  );
+  return false;
+}
 
 const ui = {
   form: $<HTMLFormElement>('#join-form'),
@@ -162,7 +193,7 @@ ui.code.addEventListener('input', () => {
 
 // ─── Submit ──────────────────────────────────────────────────────────────────
 
-ui.form.addEventListener('submit', (event) => {
+ui.form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const code = ui.code.value.trim().toUpperCase();
   const name = ui.name.value.trim();
@@ -175,6 +206,13 @@ ui.form.addEventListener('submit', (event) => {
     showError(settings.locale === 'ar' ? 'اكتب اسماً من حرفين على الأقل' : 'Enter at least 2 characters');
     return;
   }
+
+  ui.submit.disabled = true;
+  // Always take a fresh token: the one in the URL may be minutes old, and
+  // finding that out on the controller means a blank screen and a queue.
+  const ok = await ensureJoinToken(code);
+  ui.submit.disabled = false;
+  if (!ok) return;
 
   saveSettings(settings);
   window.location.href = controllerUrl(code, name);

@@ -265,7 +265,13 @@ export class Connection {
       const oldest = this.pendingPings.keys().next().value;
       if (oldest !== undefined) this.pendingPings.delete(oldest);
     }
-    this.sendRaw({ t: 'ping', id, sent: Date.now() });
+    this.sendRaw({
+      t: 'ping',
+      id,
+      sent: Date.now(),
+      // Diagnostic only: lets the operator's panel show a real per-seat RTT.
+      ...(this.ping >= 0 ? { rtt: Math.round(this.ping) } : {}),
+    });
   }
 
   private sendRaw(message: ClientMessage): void {

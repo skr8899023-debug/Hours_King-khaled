@@ -28,6 +28,7 @@ import {
   RACE_TIMEOUT_TICKS,
   RECONNECT_GRACE_MS,
   RECONNECT_TOKEN_TTL_MS,
+  RESULTS_HOLD_MS,
   SIM_VERSION,
   SNAPSHOT_INTERVAL_TICKS,
   TICK_HZ,
@@ -351,6 +352,16 @@ export class RaceRoom implements DurableObject {
         this.handleReady(session, message.ready);
         break;
       case 'ping':
+        // The client's self-measured RTT feeds the operator's diagnostics
+        // panel and the seat board, and nothing else — it is forgeable, so
+        // it must never influence scheduling or the simulation.
+        if (typeof message.rtt === 'number') {
+          session.ping = message.rtt;
+          if (session.role === 'racer') {
+            const seat = this.seats[session.seat];
+            if (seat && seat.playerId === session.id) seat.ping = message.rtt;
+          }
+        }
         this.send(session, {
           t: 'pong',
           id: message.id,
@@ -951,7 +962,7 @@ export class RaceRoom implements DurableObject {
     if (this.resultsTimer) clearTimeout(this.resultsTimer);
     this.resultsTimer = setTimeout(() => {
       void this.resetToLobby({ keepReady: false });
-    }, 25_000);
+    }, RESULTS_HOLD_MS);
   }
 
   private buildResults(): ServerResultEntry[] {
@@ -1411,6 +1422,7 @@ export class RaceRoom implements DurableObject {
       .sort((a, b) => a.seat - b.seat)
       .map((r) => ({
         id: r.playerId,
+        st: r.seat,
         // Rounded to the centimetre: below the resolution of anything the
         // renderer or the rules can distinguish, and it halves the payload.
         x: Math.round(r.x * 100) / 100,

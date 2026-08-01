@@ -15,4 +15,6 @@ reports/
 .vscode/*
 !.vscode/extensions.json
 packages/*/dist/
+# Emitted .d.ts output from `tsc -b` on the client package.
+packages/client/dist-types/
 packages/client/public/assets/generated/

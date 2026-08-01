@@ -66,7 +66,7 @@ simulation even by accident. There is a test for exactly this.
 | Message | Purpose |
 |---|---|
 | `ready` | `{ "t": "ready", "ready": true }` — lobby ready state |
-| `ping` | `{ "t": "ping", "id": 7, "sent": 1699… }` — RTT and liveness |
+| `ping` | `{ "t": "ping", "id": 7, "sent": 1699…, "rtt": 42 }` — liveness. The optional `rtt` is the client's own measurement, shown on the operator panel and used for nothing else; malformed values are dropped rather than failing the heartbeat |
 | `leave` | Clean disconnect |
 | `spectator_vote` | `{ "pollId", "option" }` — one vote per connection |
 | `host` | `{ "t": "host", "command": { … } }` — requires an authenticated host session |
@@ -104,6 +104,7 @@ Keys are short because this is the only message sent 20 times a second.
     "racers": [
       {
         "id": "p_9f2c…",
+        "st": 3,              // seat — drives lane, marker colour, card colour
         "x": 412.55,          // metres along the track
         "v": 15.21,           // m/s
         "y": 0.00,            // height above the track
@@ -166,7 +167,7 @@ All three are HMAC-SHA256 signed payloads. None contains a secret.
 
 | Token | Lifetime | Scope | Notes |
 |---|---|---|---|
-| **join** | 10 min | One room | **Single use.** The room burns the nonce on the first seat it buys. This is what a QR code carries. |
+| **join** | 10 min | One room | **Single use.** The room burns the nonce on the first seat it buys. This is what a QR code carries. `GET /api/rooms/:code/public-token` mints one without operator auth, but only for a room that is public *and* open — that is what makes a room code read aloud a complete join path, and what keeps an unattended display's QR from lapsing. |
 | **reconnect** | 30 min | One room, one player, one seat | Issued in `welcome`. Reclaims a held seat. |
 | **host / admin** | 12 h | All rooms | Issued by `/api/host/login`. Kept in `sessionStorage`, never in a URL, never in the DOM, never in a QR. |
 
